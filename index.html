@@ -54,10 +54,7 @@ header{position:sticky;top:0;z-index:20;background:#fff;padding:calc(env(safe-ar
 .donem-sec{border:1px solid var(--cizgi);border-radius:20px;padding:6px 10px;background:#fff;font-weight:600;font-size:14px;max-width:150px}
 .ikon-btn{width:38px;height:38px;border-radius:50%;border:none;background:transparent;color:var(--gri);display:grid;place-items:center}
 .ikon-btn:active{background:var(--zemin)}
-.devre{position:relative;height:14px;margin:6px 4px 0}
-.devre::before{content:"";position:absolute;left:8px;right:8px;top:6px;height:2px;background:var(--kirmizi)}
-.devre::after,.devre i{content:"";position:absolute;top:2px;width:10px;height:10px;border:2px solid var(--kirmizi);border-radius:50%;background:#fff}
-.devre::after{right:0}.devre i{left:0}
+.devre{height:2px;background:var(--kirmizi);margin:8px -14px 0}
 
 /* Yerleşim */
 #uygulama{min-height:100%}
@@ -82,7 +79,12 @@ nav.alt .ekle.kapali span{background:var(--gri-acik);box-shadow:none}
   nav.alt .ekle span::after{content:"Yeni kayıt"}
   nav.alt .ekle span svg{width:22px;height:22px}
   main{padding:20px 28px 40px;width:100%}
+  nav.alt .sadece-mobil{display:none}
+  nav.alt .ayirici{display:block;height:1px;background:var(--cizgi);margin:8px 6px}
+  .geri.sadece-mobil{display:none}
 }
+nav.alt .sadece-pc,nav.alt .ayirici{display:none}
+@media (min-width:900px){nav.alt .sadece-pc{display:flex}}
 
 /* Kartlar */
 .kart{background:var(--kart);border-radius:var(--r);box-shadow:var(--golge);padding:14px;margin-bottom:12px}
@@ -262,14 +264,21 @@ tfoot td{font-weight:800;border-top:2px solid var(--gri)}
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
       </button>
     </div>
-    <div class="devre"><i></i></div>
+    <div class="devre"></div>
   </header>
   <nav class="alt" id="nav">
     <button data-sayfa="ozet" class="aktif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Özet</button>
     <button data-sayfa="hareketler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Hareketler</button>
     <button class="ekle" id="ekleBtn" aria-label="Yeni kayıt"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span></button>
     <button data-sayfa="firmalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/></svg>Firmalar</button>
-    <button data-sayfa="diger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Diğer</button>
+    <button class="sadece-mobil" data-sayfa="diger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Diğer</button>
+    <span class="ayirici"></span>
+    <button class="sadece-pc" data-sayfa="diger" data-alt="maas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>Maaşlar</button>
+    <button class="sadece-pc" data-sayfa="diger" data-alt="borclar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Borçlar</button>
+    <button class="sadece-pc" data-sayfa="firmalar" data-alt="isler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Yapılan işler</button>
+    <button class="sadece-pc" data-sayfa="diger" data-alt="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Son hareketler</button>
+    <button class="sadece-pc" data-sayfa="diger" data-alt="ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Kurlar ve ayarlar</button>
+    <button class="sadece-pc" data-islem="excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13l4 5M12 13l-4 5"/></svg>Excel olarak indir</button>
   </nav>
   <main id="icerik"></main>
 </div>
@@ -279,7 +288,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--gri)}
 /* =========================================================
    Sabitler ve durum
    ========================================================= */
-const SURUM = '1.0';
+const SURUM = '1.1';
 const KASALAR = ['GSO', 'AHMET', 'ŞAMİL', 'MURAT'];
 const BANKALAR = ['GARANTİ', 'VAKIF'];
 const ORTAKLAR = ['AHMET', 'ŞAMİL', 'MURAT'];
@@ -465,7 +474,13 @@ function firmaBakiye(firma) {
    ========================================================= */
 function ciz() {
   if (!S.veri) return;
-  document.querySelectorAll('#nav button[data-sayfa]').forEach(b => b.classList.toggle('aktif', b.dataset.sayfa === S.sayfa));
+  const pc = window.matchMedia('(min-width:900px)').matches;
+  document.querySelectorAll('#nav button[data-sayfa]').forEach(b => {
+    const aktif = b.dataset.alt
+      ? (b.dataset.sayfa === S.sayfa && b.dataset.alt === S.alt)
+      : (b.dataset.sayfa === S.sayfa && !(pc && S.alt));
+    b.classList.toggle('aktif', aktif);
+  });
   $('#ekleBtn').classList.toggle('kapali', donemKapali());
   const f = { ozet: cizOzet, hareketler: cizHareketler, firmalar: cizFirmalar, diger: cizDiger }[S.sayfa];
   $('#icerik').innerHTML = f();
@@ -696,7 +711,7 @@ function cizMaas() {
     return `<td data-act="maasAc" data-id="${esc(l[0].id)}" style="cursor:pointer" class="sayi">${para(l.reduce((a, m) => a + num(m.tutar), 0))}</td>`;
   };
   const top = k => M.filter(m => m.kisi === k).reduce((a, m) => a + num(m.tutar), 0);
-  return `<button class="geri" data-act="alt" data-alt="">‹ Diğer</button>
+  return `<button class="geri sadece-mobil" data-act="alt" data-alt="">‹ Diğer</button>
   <div class="yan-yana" style="margin-bottom:12px;align-items:center">
     <select class="donem-sec" data-input="yil" style="max-width:110px">${yillar.map(y => `<option ${+y === +S.yil ? 'selected' : ''}>${y}</option>`).join('')}</select>
     <button class="btn kucuk" data-act="maasYeni" style="flex:0 0 auto">+ Maaş öde</button>
@@ -711,7 +726,7 @@ function cizMaas() {
 
 function cizBorclar() {
   const B = (S.veri.Borclar || []).slice().sort((a, b) => (a.durum === 'kapandi') - (b.durum === 'kapandi') || b.tarih.localeCompare(a.tarih));
-  return `<button class="geri" data-act="alt" data-alt="">‹ Diğer</button>
+  return `<button class="geri sadece-mobil" data-act="alt" data-alt="">‹ Diğer</button>
   <div class="yan-yana" style="margin-bottom:12px;align-items:center"><b style="color:var(--gri)">Borç notları</b><button class="btn kucuk" data-act="borcYeni" style="flex:0 0 auto">+ Not ekle</button></div>
   <div class="liste">${B.length ? B.map(b => `<div class="oge" data-act="borcAc" data-id="${esc(b.id)}" style="${b.durum === 'kapandi' ? 'opacity:.55' : ''}">
     <div class="orta"><div class="acik" style="font-weight:600">${esc(b.metin)}</div><div class="alt-yazi">${trTarih(b.tarih)} · ${esc(b.giren)} ${b.durum === 'kapandi' ? '<span class="durum-rozet odendi">Kapandı</span>' : '<span class="durum-rozet devam">Açık</span>'}</div></div></div>`).join('') : '<div class="bos">Borç notu yok.</div>'}</div>`;
@@ -719,7 +734,7 @@ function cizBorclar() {
 
 function cizLog() {
   const L = S.veri.Log || [];
-  return `<button class="geri" data-act="alt" data-alt="">‹ Diğer</button>
+  return `<button class="geri sadece-mobil" data-act="alt" data-alt="">‹ Diğer</button>
   <div class="liste">${L.length ? L.map(l => `<div class="oge" style="cursor:default"><div class="orta">
     <div class="ust-yazi">${esc(l.kisi)} <span class="soluk" style="font-weight:600">${esc(l.islem)} · ${esc(l.tablo)}</span></div>
     <div class="acik">${esc(l.ozet)}</div><div class="alt-yazi">${esc(l.zaman)}</div></div></div>`).join('') : '<div class="bos">Henüz hareket yok.</div>'}</div>`;
@@ -730,12 +745,10 @@ function cizAyarlar() {
   const o = k.otomatik || {}; const e = k.elle || {};
   const satir = (ad, kod, anahtar) => `<div class="alan"><label>${ad} — otomatik: ${o[kod] ? fmt(o[kod], 2) + ' ₺' : 'alınamadı'}</label>
     <div class="yan-yana"><input type="number" step="0.01" inputmode="decimal" placeholder="Boş = otomatik" value="${esc(e[kod])}" id="kur_${kod}"><button class="btn kucuk dar" data-act="kurKaydet" data-kod="${kod}" data-anahtar="${anahtar}">Kaydet</button></div></div>`;
-  return `<button class="geri" data-act="alt" data-alt="">‹ Diğer</button>
+  return `<button class="geri sadece-mobil" data-act="alt" data-alt="">‹ Diğer</button>
   <div class="kart"><h3>Kullanılan kurlar</h3>
-    <div class="satir"><span>Dolar</span><b class="sayi">${k.usd ? fmt(k.usd, 2) + ' ₺' : '—'}</b></div>
-    <div class="satir"><span>Euro</span><b class="sayi">${k.eur ? fmt(k.eur, 2) + ' ₺' : '—'}</b></div>
-    <div class="satir"><span>Gram altın</span><b class="sayi">${k.altin ? fmt(k.altin, 2) + ' ₺' : '—'}</b></div>
-    <p class="soluk" style="margin:8px 0 0">Dolar/Euro: TCMB satış kuru. Altın: piyasa satış fiyatı. Son çekim: ${esc(o.zaman || '—')}</p>
+    ${[['Dolar', 'usd'], ['Euro', 'eur'], ['Gram altın', 'altin']].map(([ad, kod]) => `<div class="satir"><span>${ad}</span><span><b class="sayi">${k[kod] ? fmt(k[kod], 2) + ' ₺' : '—'}</b>${(k.kaynak || {})[kod] ? ` <span class="rozet ${k.kaynak[kod] === 'Elle' ? 'kesinti' : 'banka'}">${esc(k.kaynak[kod])}</span>` : ''}</span></div>`).join('')}
+    <p class="soluk" style="margin:8px 0 0">Kaynak: Google Finans (yedek: TCMB / piyasa). Google verisi 15–20 dk gecikmeli olabilir. Kurlar 15 dakikada bir yenilenir. Son çekim: ${esc(o.zaman || '—')}</p>
     <button class="btn ikincil kucuk" data-act="kurYenile" style="margin-top:8px">Kurları şimdi yenile</button>
   </div>
   <div class="kart"><h3>Kuru elle gir</h3>${satir('Dolar', 'usd', 'kurUSD_el')}${satir('Euro', 'eur', 'kurEUR_el')}${satir('Gram altın', 'altin', 'kurALTIN_el')}
@@ -1206,8 +1219,11 @@ document.addEventListener('input', e => {
 $('#nav').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'ekleBtn') return donemKapali() ? bildir(`${donemAdi(S.donem)} kapalı. Üstten açık ayı seçin.`) : hareketFormu();
-  S.sayfa = b.dataset.sayfa; S.alt = null; S.firmaId = null; ciz(); window.scrollTo(0, 0);
+  if (b.dataset.islem === 'excel') return excelIndir();
+  if (!b.dataset.sayfa) return;
+  S.sayfa = b.dataset.sayfa; S.alt = b.dataset.alt || null; S.firmaId = null; ciz(); window.scrollTo(0, 0);
 });
+window.matchMedia('(min-width:900px)').addEventListener('change', () => ciz());
 $('#donemSec').addEventListener('change', e => { S.donem = e.target.value; ciz(); });
 $('#yenileBtn').addEventListener('click', () => veriYukle());
 document.addEventListener('keydown', e => { if (e.key === 'Escape') modalKapat(); });

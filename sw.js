@@ -1,6 +1,6 @@
 // GSO Kasa service worker: uygulama dosyalarını önbelleğe alır.
 // Veriler önbelleğe ALINMAZ (Google'a giden istekler hiç dokunulmadan geçer).
-const SURUM = 'gso-kasa-v1.0';
+const SURUM = 'gso-kasa-v1.1';
 const DOSYALAR = ['./', 'index.html', 'config.js', 'manifest.json', 'gso-acilis.mp4',
   'icons/logo.png', 'icons/logo-yatay.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 

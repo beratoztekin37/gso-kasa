@@ -303,6 +303,24 @@ details.log-grup .log-satir.alt{padding-left:40px;background:#fcfcfc}
 .fark-yazi{font-weight:800;margin:-4px 0 12px}
 .excel-sec label{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--cizgi);font-size:15px}
 .excel-sec input{width:20px;height:20px;accent-color:var(--kirmizi)}
+
+/* v1.2.1 firma sayfası */
+.firma-bas h2{margin:0;font-size:20px;color:var(--gri)}
+.firma-bas-ust{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.firma-bas-btn{display:flex;gap:8px;flex:none}
+.firma-not{margin-top:6px;font-size:13px;color:#555;background:var(--zemin);padding:6px 10px;border-radius:8px}
+.firma-ozet{margin-top:14px;padding-top:12px;border-top:1px solid var(--cizgi)}
+.is-tablo td{vertical-align:middle}
+.is-tablo tr.is-tr td{border-top:1px solid var(--cizgi)}
+.is-tablo tr.odeme-tr td{border-top:none;padding-top:2px;padding-bottom:6px;font-size:12.5px;color:var(--gri-orta)}
+.is-tablo tr.odeme-tr:hover td{background:#fafafa;color:#333}
+.is-kart2{background:#fff;border-radius:var(--r);box-shadow:var(--golge);padding:12px 14px;margin-bottom:10px}
+.is-kart2 .ust2{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;cursor:pointer}
+.is-kart2 .alt2{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:13.5px;flex-wrap:wrap}
+.pesin{border:1px dashed #cfcfcf;border-radius:12px;padding:12px;margin-bottom:12px;background:#fcfcfc}
+.pesin-bas{font-weight:800;color:var(--gri);margin-bottom:8px;font-size:14px}
+.pesin-ozet{font-size:14px}
+@media (max-width:600px){.firma-bas-ust{flex-direction:column}.firma-bas-btn{width:100%}.firma-bas-btn .btn{flex:1}}
 </style>
 </head>
 <body>
@@ -366,7 +384,7 @@ details.log-grup .log-satir.alt{padding-left:40px;background:#fcfcfc}
 /* =========================================================
    GSO Kasa v1.2
    ========================================================= */
-const SURUM = '1.2';
+const SURUM = '1.2.1';
 const KASALAR = ['GSO', 'AHMET', 'ŞAMİL', 'MURAT'];
 const BANKALAR = ['GARANTİ', 'VAKIF'];
 const ORTAKLAR = ['AHMET', 'ŞAMİL', 'MURAT'];
@@ -899,46 +917,73 @@ function cizFirmalar() {
 }
 
 /* ---------- Firma detayı (madde 11) ---------- */
-function isKart(c, f) {
-  const o = isOzet(c);
-  const musteri = c.tip === 'is';
-  const baslik = [c.makine, c.isTuru && c.isTuru !== 'Açılış' ? c.isTuru : (c.isTuru === 'Açılış' ? 'Açılış bakiyesi' : '')].filter(Boolean).join(' · ') || (musteri ? 'Yapılan iş' : 'Alış');
-  return `<div class="is-kart">
-    <div class="bas" data-act="cariAc" data-id="${esc(c.id)}">
-      <div><div class="baslik2">${esc(baslik)}</div><div class="soluk">${esc(c.aciklama)}</div><div class="soluk">${trTarih(c.tarih)} · ${esc(c.giren)}</div></div>
-      <span class="durum-rozet ${o.durum}">${DURUM_AD[o.durum]}</span>
-    </div>
-    <div class="rakamlar">
-      <div><span>TUTAR</span><b class="sayi">${para(o.toplam, c.birim)}</b></div>
-      <div><span>${musteri ? 'ALINAN' : 'ÖDENEN'}</span><b class="sayi">${para(o.odenen, c.birim)}</b></div>
-      <div><span>KALAN</span><b class="sayi ${o.kalan > 0 ? (musteri ? 'arti' : 'eksi') : ''}">${para(o.kalan, c.birim)}</b></div>
-    </div>
-    ${o.odemeler.map(h => `<div class="odeme-satir" data-act="odemeAc" data-id="${esc(h.id)}"><span>${trTarih(h.tarih)} · ${ODEME_SEKLI[h.odemeSekli] || h.birim} · ${musteri ? '→' : '←'} ${esc(kasaAdi(h.kasa))}</span><b class="sayi">${para(num(h.tutar), h.birim)}${h.odemeSekli && h.birim !== c.birim ? ` = ${para(num(h.karsilik), c.birim)}` : ''}</b></div>`).join('')}
-    ${o.kalan > 0 && !donemKapali() ? `<button class="btn ${musteri ? '' : 'ikincil'} kucuk tam" data-act="odemeYeni" data-id="${esc(c.id)}" style="margin-top:8px">${musteri ? 'Ödeme al' : 'Ödeme yap'}</button>` : ''}
-  </div>`;
+function isBaslik(c) {
+  if (c.isTuru === 'Açılış') return "Excel'den devreden bakiye";
+  return [c.makine, c.isTuru].filter(Boolean).join(' · ') || c.aciklama || (c.tip === 'is' ? 'Yapılan iş' : 'Alış');
+}
+function isAlt(c) {
+  if (c.isTuru === 'Açılış') return '';
+  return (c.makine || c.isTuru) ? c.aciklama : '';
+}
+function odemeSatirlari(c, musteri, tablo) {
+  return isOdemeleri(c).map(h => {
+    const ne = `${trTarih(h.tarih)} · ${ODEME_SEKLI[h.odemeSekli] || h.birim} · ${musteri ? 'kasaya: ' : 'kasadan: '}${esc(kasaAdi(h.kasa))}`;
+    const tutar = `${para(num(h.tutar), h.birim)}${h.odemeSekli && h.birim !== c.birim ? ` = ${para(num(h.karsilik), c.birim)}` : ''}`;
+    return tablo
+      ? `<tr class="odeme-tr" data-act="odemeAc" data-id="${esc(h.id)}"><td></td><td colspan="2">↳ ${ne}</td><td class="r sayi">${tutar}</td><td colspan="3"></td></tr>`
+      : `<div class="odeme-satir" data-act="odemeAc" data-id="${esc(h.id)}"><span>↳ ${ne}</span><b class="sayi">${tutar}</b></div>`;
+  }).join('');
 }
 function cizFirmaDetay() {
   const f = (S.veri.Firmalar || []).find(x => x.id === S.firmaId);
   if (!f) { S.firmaId = null; return cizFirmalar(); }
-  const tur = firmaTur(f);
-  const b = firmaBakiye(f);
+  const tur = firmaTur(f), musteri = tur === 'musteri';
+  const kapali = donemKapali();
   const isler = (S.veri.Cari || []).filter(c => c.firmaId === f.id && (c.tip === 'is' || c.tip === 'borc'))
-    .sort((a, b2) => { const da = isOzet(a).durum === 'odendi', db = isOzet(b2).durum === 'odendi'; return da - db || (b2.tarih + b2.zaman).localeCompare(a.tarih + a.zaman); });
+    .map(c => ({ c, o: isOzet(c) }))
+    .sort((a, b) => (a.o.durum === 'odendi') - (b.o.durum === 'odendi') || (b.c.tarih + b.c.zaman).localeCompare(a.c.tarih + a.c.zaman));
+  // para birimine göre toplamlar
+  const top = {};
+  isler.forEach(({ c, o }) => { const t = top[c.birim || 'TL'] = top[c.birim || 'TL'] || { toplam: 0, odenen: 0, kalan: 0 }; t.toplam += o.toplam; t.odenen += o.odenen; t.kalan += o.kalan; });
+  const birimler = Object.keys(top).sort((a, b) => ['TL', 'USD', 'EUR'].indexOf(a) - ['TL', 'USD', 'EUR'].indexOf(b));
+  const topYaz = alan => birimler.length ? birimler.map(b => para(top[b][alan], b)).join(' + ') : para(0);
+  const kalanVar = birimler.some(b => top[b].kalan > 0.005);
   const eski = (S.veri.Cari || []).filter(c => c.firmaId === f.id && (c.tip === 'tahsilat' || c.tip === 'odeme'));
   const eskiH = (S.veri.Hareketler || []).filter(h => h.cari === 'E' && !h.isId && buyuk(h.firma) === buyuk(f.ad));
-  const bakiyeYazi = Object.keys(b).length
-    ? ['EUR', 'USD', 'TL', 'ALTIN'].filter(k => b[k]).map(k => `<div class="satir"><span>${b[k] > 0 ? 'Bize borcu var' : 'Bizim borcumuz var'}</span><b class="sayi ${b[k] > 0 ? 'arti' : 'eksi'}">${para(Math.abs(b[k]), k)}</b></div>`).join('')
-    : '<div class="satir"><span>Bakiye</span><b>Borç yok</b></div>';
+  const odemeBtn = (c, o) => o.kalan > 0.005 && !kapali ? `<button class="btn ${musteri ? '' : 'ikincil'} kucuk" data-act="odemeYeni" data-id="${esc(c.id)}">${musteri ? 'Ödeme al' : 'Ödeme yap'}</button>` : '';
+  const tablo = `<div class="tablo-kap"><table class="is-tablo">
+    <thead><tr><th>TARİH</th><th>${musteri ? 'İŞ' : 'ALIŞ'}</th><th class="r">TUTAR</th><th class="r">${musteri ? 'ALINAN' : 'ÖDENEN'}</th><th class="r">KALAN</th><th>DURUM</th><th></th></tr></thead>
+    <tbody>${isler.map(({ c, o }) => `<tr class="is-tr" data-act="cariAc" data-id="${esc(c.id)}">
+      <td class="sayi">${trTarih(c.tarih)}</td>
+      <td><b>${esc(isBaslik(c))}</b>${isAlt(c) ? `<div class="soluk">${esc(isAlt(c))}</div>` : ''}</td>
+      <td class="r sayi">${para(o.toplam, c.birim)}</td><td class="r sayi">${para(o.odenen, c.birim)}</td>
+      <td class="r sayi"><b class="${o.kalan > 0.005 ? (musteri ? 'arti' : 'eksi') : ''}">${para(o.kalan, c.birim)}</b></td>
+      <td><span class="durum-rozet ${o.durum}">${DURUM_AD[o.durum]}</span></td>
+      <td class="r">${odemeBtn(c, o)}</td></tr>${odemeSatirlari(c, musteri, true)}`).join('')}</tbody>
+  </table></div>`;
+  const kartlar = isler.map(({ c, o }) => `<div class="is-kart2">
+    <div class="ust2" data-act="cariAc" data-id="${esc(c.id)}"><div><b>${esc(isBaslik(c))}</b><div class="soluk">${trTarih(c.tarih)}${isAlt(c) ? ' · ' + esc(isAlt(c)) : ''}</div></div><span class="durum-rozet ${o.durum}">${DURUM_AD[o.durum]}</span></div>
+    <div class="alt2"><span class="sayi">${para(o.toplam, c.birim)} · ${musteri ? 'alınan' : 'ödenen'} ${para(o.odenen, c.birim)}</span><b class="sayi ${o.kalan > 0.005 ? (musteri ? 'arti' : 'eksi') : ''}">Kalan ${para(o.kalan, c.birim)}</b></div>
+    ${odemeSatirlari(c, musteri, false)}
+    ${odemeBtn(c, o) ? `<div style="text-align:right;margin-top:8px">${odemeBtn(c, o)}</div>` : ''}
+  </div>`).join('');
   return `<button class="geri" data-act="firmaGeri">‹ Firmalar</button>
-  <div class="kart">
-    <div class="satir" style="align-items:flex-start"><div><h2 style="margin:0;font-size:19px;color:var(--gri)">${esc(f.ad)}</h2>
-      <div class="soluk">${tur === 'tedarikci' ? 'Malzeme aldığımız firma' : 'İş yaptığımız firma'}</div>
-      ${f.telefon ? `<a href="tel:${esc(f.telefon)}" class="soluk">${esc(f.telefon)}</a>` : ''}${f.not ? `<div class="soluk">${esc(f.not)}</div>` : ''}</div>
-      <button class="btn ikincil kucuk" data-act="firmaDuzenle" data-id="${esc(f.id)}">Düzenle</button></div>
-    <div style="margin-top:10px">${bakiyeYazi}</div>
+  <div class="kart firma-bas">
+    <div class="firma-bas-ust">
+      <div style="min-width:0"><h2>${esc(f.ad)}</h2>
+        <div class="soluk">${musteri ? 'İş yaptığımız firma' : 'Malzeme aldığımız firma'}${f.telefon ? ` · <a href="tel:${esc(f.telefon)}">${esc(f.telefon)}</a>` : ''}</div>
+        ${f.not ? `<div class="firma-not">${esc(f.not)}</div>` : ''}</div>
+      <div class="firma-bas-btn"><button class="btn ikincil kucuk" data-act="firmaDuzenle" data-id="${esc(f.id)}">Düzenle</button>
+        ${kapali ? '' : `<button class="btn kucuk" data-act="cariYeni" data-tip="${musteri ? 'is' : 'borc'}">${musteri ? '+ Yeni iş' : '+ Yeni alış'}</button>`}</div>
+    </div>
+    <div class="ozet3 firma-ozet">
+      <div><span>${musteri ? 'Toplam iş' : 'Toplam alış'}</span><b class="sayi">${topYaz('toplam')}</b></div>
+      <div><span>${musteri ? 'Alınan' : 'Ödenen'}</span><b class="sayi">${topYaz('odenen')}</b></div>
+      <div><span>${musteri ? 'Bize borcu' : 'Bizim borcumuz'}</span><b class="sayi ${kalanVar ? (musteri ? 'arti' : 'eksi') : ''}">${kalanVar ? topYaz('kalan') : 'Borç yok'}</b></div>
+    </div>
   </div>
-  ${donemKapali() ? '' : `<button class="btn tam" data-act="cariYeni" data-tip="${tur === 'tedarikci' ? 'borc' : 'is'}" style="margin-bottom:12px">${tur === 'tedarikci' ? '+ Alış' : '+ İş'}</button>`}
-  ${isler.length ? isler.map(c => isKart(c, f)).join('') : `<div class="liste"><div class="bos">Henüz ${tur === 'tedarikci' ? 'alış' : 'iş'} yok.</div></div>`}
+  ${isler.length ? `<div class="pc-tablo">${tablo}</div><div class="mobil-liste">${kartlar}</div>`
+    : `<div class="liste"><div class="bos">Henüz ${musteri ? 'iş' : 'alış'} yok. Sağ üstteki <b>${musteri ? '+ Yeni iş' : '+ Yeni alış'}</b> ile ekleyin.</div></div>`}
   ${eski.length || eskiH.length ? `<div class="kart"><h3>Önceki sürümden kalan kayıtlar</h3>
     ${eski.map(c => `<div class="satir tiklanir" data-act="cariAc" data-id="${esc(c.id)}"><span>${trTarih(c.tarih)} · ${c.tip === 'tahsilat' ? 'Tahsilat' : 'Ödeme'} · ${esc(c.aciklama)}</span><b class="sayi">${para(num(c.tutar), c.birim)}</b></div>`).join('')}
     ${eskiH.map(h => `<div class="satir tiklanir" data-act="hareketAc" data-id="${esc(h.grup || h.id)}" data-grup="${h.grup ? 1 : 0}"><span>${trTarih(h.tarih)} · ${TIP_AD[h.tip]} · ${esc(h.aciklama)}</span><b class="sayi">${para(num(h.tutar), h.birim)}</b></div>`).join('')}
@@ -1414,6 +1459,16 @@ function firmaFormu(id) {
   };
 }
 
+// Ödeme kaydı (tahsilat ya da tedarikçiye ödeme): kasa + ciro + iş bakiyesi birlikte güncellenir
+function odemeKaydi(c, firma, o) {
+  const musteri = c.tip === 'is';
+  return {
+    donem: o.donem || S.donem, tarih: o.tarih, tip: musteri ? 'gelir' : 'gider', firma: firma?.ad || '',
+    aciklama: `${musteri ? 'TAHSİLAT' : 'ÖDEME'}${o.sekil === 'CEK' ? ' (ÇEK)' : ''}: ${[c.isTuru === 'Açılış' ? 'AÇILIŞ BAKİYESİ' : c.isTuru, c.aciklama].filter(Boolean).join(' · ')}`.slice(0, 200),
+    tutar: o.tutar, birim: o.pb, kasa: o.kasa, banka: '', grup: '', cari: 'E', hedef: '', isId: c.id, karsilik: o.karsilik, odemeSekli: o.sekil, kur: o.pb === c.birim ? '' : o.k
+  };
+}
+
 function cariFormu(tip, id) {
   const c = (S.veri.Cari || []).find(x => x.id === id) || { tip, tarih: bugun(), birim: 'TL', firmaId: S.firmaId };
   tip = c.tip;
@@ -1421,24 +1476,63 @@ function cariFormu(tip, id) {
   if (tip === 'tahsilat' || tip === 'odeme') return eskiCariFormu(c, firma);
   const musteri = tip === 'is';
   const o = id ? isOzet(c) : null;
+  const acilis = c.isTuru === 'Açılış';
+  const kasa0 = ORTAKLAR.includes(S.kisi) ? S.kisi : 'GSO';
   const m = modal(`<h2>${musteri ? (id ? 'İş' : 'Yeni iş') : (id ? 'Alış' : 'Yeni alış')}${kapatX}</h2>
     <p class="soluk" style="margin:-8px 0 12px">${esc(firma?.ad || '')}</p>
+    ${acilis ? `<div class="bilgi-kutu">Excel'den devreden bakiye.</div>` : ''}
     <div class="alan"><label>TARİH</label><input type="date" id="cTarih" value="${esc(c.tarih)}"></div>
-    ${musteri ? `<div class="yan-yana"><div class="alan"><label>MAKİNE</label><input id="cMakine" value="${esc(c.makine || '')}" placeholder="Örn: Enjeksiyon"></div>
-      <div class="alan"><label>İŞ TÜRÜ</label><input id="cTur" list="isTurleri" value="${esc(c.isTuru === 'Açılış' ? 'Açılış' : c.isTuru || '')}" placeholder="Servis, tamir…"><datalist id="isTurleri"><option value="SERVİS"><option value="TAMİR"><option value="SATIŞ"><option value="MONTAJ"><option value="OTOMASYON"></datalist></div></div>` : ''}
+    ${musteri && !acilis ? `<div class="yan-yana"><div class="alan"><label>MAKİNE</label><input id="cMakine" value="${esc(c.makine || '')}" placeholder="Örn: Enjeksiyon"></div>
+      <div class="alan"><label>İŞ TÜRÜ</label><input id="cTur" list="isTurleri" value="${esc(c.isTuru || '')}" placeholder="Servis, tamir…"><datalist id="isTurleri"><option value="SERVİS"><option value="TAMİR"><option value="SATIŞ"><option value="MONTAJ"><option value="OTOMASYON"></datalist></div></div>` : ''}
     <div class="alan"><label>${musteri ? 'AÇIKLAMA' : 'NE ALINDI?'}</label><input id="cAcik" value="${esc(c.aciklama || '')}"></div>
-    <div class="yan-yana"><div class="alan"><label>TUTAR</label><input id="cTutar" type="number" inputmode="decimal" step="0.01" value="${c.tutar !== undefined && c.tutar !== '' ? num(c.tutar) : ''}"></div>
+    <div class="yan-yana"><div class="alan"><label>${musteri ? 'İŞİN TUTARI' : 'ALIŞIN TUTARI'}</label><input id="cTutar" type="number" inputmode="decimal" step="0.01" value="${c.tutar !== undefined && c.tutar !== '' ? num(c.tutar) : ''}" placeholder="0"></div>
       <div class="alan dar"><label>BİRİM</label><select id="cBirim">${['TL', 'USD', 'EUR'].map(b => `<option ${b === c.birim ? 'selected' : ''}>${b}</option>`).join('')}</select></div></div>
-    ${o ? `<div class="bilgi-kutu">${musteri ? 'Alınan' : 'Ödenen'}: <b>${para(o.odenen, c.birim)}</b> · Kalan: <b>${para(o.kalan, c.birim)}</b> · <span class="durum-rozet ${o.durum}">${DURUM_AD[o.durum]}</span></div>` : ''}
+    ${id ? `<div class="bilgi-kutu">${musteri ? 'Alınan' : 'Ödenen'}: <b>${para(o.odenen, c.birim)}</b> · Kalan: <b>${para(o.kalan, c.birim)}</b> · <span class="durum-rozet ${o.durum}">${DURUM_AD[o.durum]}</span>${o.kalan > 0.005 && !donemKapali() ? `<br><span class="soluk">Para ${musteri ? 'alınca' : 'ödeyince'} listede işin yanındaki <b>${musteri ? 'Ödeme al' : 'Ödeme yap'}</b> butonunu kullanın.</span>` : ''}</div>`
+    : `<div class="pesin">
+      <div class="pesin-bas">${musteri ? 'Şimdi alınan para' : 'Şimdi ödenen para'} <span class="soluk">(yoksa boş bırakın, hepsi borç olarak kalır)</span></div>
+      <div class="yan-yana"><div class="alan"><label>TUTAR</label><input id="pTutar" type="number" inputmode="decimal" step="0.01" placeholder="0"></div>
+        <div class="alan" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn ikincil kucuk" id="pTamami" type="button" style="padding:11px 12px">Tamamı</button></div></div>
+      <div id="pDetay" class="gizli">
+        <div class="alan"><label>NASIL ${musteri ? 'ALINDI' : 'ÖDENDİ'}?</label>${secimHtml('psekil', ['NAKIT', 'CEK'], 'NAKIT', s => s === 'CEK' ? 'Çek' : 'Nakit')}</div>
+        <div class="alan"><label>${musteri ? 'HANGİ KASAYA GİRDİ?' : 'HANGİ KASADAN ÇIKTI?'}</label>${secimHtml('pkasa', KASALAR, kasa0, kasaEtiket)}</div>
+      </div>
+      <div class="pesin-ozet" id="pOzet"></div>
+    </div>`}
     ${id ? `<p class="soluk">Giren: ${esc(c.giren)} · ${esc(c.zaman)}</p>` : ''}
     <div class="btn-satir">${id ? '<button class="btn sil" id="cSil">Sil</button>' : ''}<button class="btn" id="cKaydet">Kaydet</button></div>`);
+  secimBagla(m);
+  const pesinGuncelle = () => {
+    const p = m.querySelector('#pTutar'); if (!p) return;
+    const tutar = num(m.querySelector('#cTutar').value), alinan = num(p.value), b = m.querySelector('#cBirim').value;
+    m.querySelector('#pDetay').classList.toggle('gizli', !alinan);
+    m.querySelector('#pOzet').innerHTML = !tutar ? '' : alinan > tutar + 0.005 ? `<span class="eksi">${musteri ? 'Alınan' : 'Ödenen'} para işin tutarından fazla olamaz.</span>`
+      : `${musteri ? 'Bize borcu kalacak' : 'Bizim borcumuz kalacak'}: <b class="${tutar - alinan > 0.005 ? (musteri ? 'arti' : 'eksi') : ''}">${para(tutar - alinan, b)}</b>${tutar - alinan <= 0.005 ? ' · ✓ tamamen ödendi' : ''}`;
+  };
+  ['#cTutar', '#pTutar'].forEach(s => { const e = m.querySelector(s); if (e) e.addEventListener('input', pesinGuncelle); });
+  m.querySelector('#cBirim').addEventListener('change', pesinGuncelle);
+  const tamami = m.querySelector('#pTamami');
+  if (tamami) tamami.onclick = () => { m.querySelector('#pTutar').value = m.querySelector('#cTutar').value; pesinGuncelle(); };
   m.querySelector('#cKaydet').onclick = () => {
     const k = Object.assign({}, c, { tarih: m.querySelector('#cTarih').value || bugun(), aciklama: buyuk(m.querySelector('#cAcik').value), tutar: num(m.querySelector('#cTutar').value), birim: m.querySelector('#cBirim').value, durum: '' });
-    if (musteri) { k.makine = buyuk(m.querySelector('#cMakine').value); k.isTuru = c.isTuru === 'Açılış' ? 'Açılış' : buyuk(m.querySelector('#cTur').value); }
+    if (musteri && !acilis) { k.makine = buyuk(m.querySelector('#cMakine').value); k.isTuru = buyuk(m.querySelector('#cTur').value); }
     if (!k.tutar) return bildir('Tutar yazın');
     if (o && o.odemeler.length && k.birim !== c.birim) return bildir('Ödemesi olan işin para birimi değiştirilemez');
+    if (o && k.tutar < o.odenen - 0.005) return bildir(`Tutar, ${musteri ? 'alınan' : 'ödenen'} paradan (${para(o.odenen, c.birim)}) az olamaz`);
+    const kayitlar = [{ tablo: 'Cari', kayitlar: [k] }];
+    let ek = '';
+    const p = m.querySelector('#pTutar');
+    const alinan = p ? num(p.value) : 0;
+    if (alinan) {
+      if (alinan > k.tutar + 0.005) return bildir(`${musteri ? 'Alınan' : 'Ödenen'} para işin tutarından fazla olamaz`);
+      if (donemKapali()) return bildir('Bu ay kapalı');
+      const kasa = secimDeger(m, 'pkasa'); if (!kasa) return bildir('Kasa seçin');
+      const sekil = secimDeger(m, 'psekil') === 'CEK' ? 'CEK' : k.birim;
+      k.id = yeniId();
+      kayitlar.push({ tablo: 'Hareketler', kayitlar: [odemeKaydi(k, firma, { tarih: k.tarih, tutar: alinan, pb: k.birim, kasa, sekil, k: '', karsilik: alinan })] });
+      ek = ` · ${musteri ? 'peşin alınan' : 'peşin ödenen'} ${para(alinan, k.birim)} ${musteri ? '→' : '←'} ${kasaAdi(kasa)} · kalan ${para(k.tutar - alinan, k.birim)}`;
+    }
     modalKapat();
-    islemYap({ kaydet: [{ tablo: 'Cari', kayitlar: [k] }], ozet: `${firma?.ad} · ${musteri ? 'İş' : 'Alış'} · ${[k.makine, k.isTuru, k.aciklama].filter(Boolean).join(' · ')} · ${para(k.tutar, k.birim)}`, logIslem: id ? 'düzenledi' : 'ekledi', logTablo: 'Cari' });
+    islemYap({ kaydet: kayitlar, ozet: `${firma?.ad} · ${musteri ? 'İş' : 'Alış'} · ${[k.makine, k.isTuru, k.aciklama].filter(Boolean).join(' · ')} · ${para(k.tutar, k.birim)}${ek}`, logIslem: id ? 'düzenledi' : 'ekledi', logTablo: 'Cari' });
   };
   const s = m.querySelector('#cSil');
   if (s) s.onclick = async () => {
@@ -1448,6 +1542,7 @@ function cariFormu(tip, id) {
       ozet: `${firma?.ad} · ${musteri ? 'İş' : 'Alış'} · ${c.aciklama || ''} · ${para(num(c.tutar), c.birim)}`, logIslem: 'sildi', logTablo: 'Cari', mesaj: 'Silindi' });
   };
 }
+
 // v1.1'den kalan tahsilat/ödeme kayıtları: sadece görüntüleme ve silme
 function eskiCariFormu(c, firma) {
   const m = modal(`<h2>${c.tip === 'tahsilat' ? 'Tahsilat' : 'Ödeme'} (eski kayıt)${kapatX}</h2>
@@ -1527,11 +1622,7 @@ function odemeFormu(cariId, hareketId) {
     if (g.kalan < -0.5) return bildir('Ödeme kalan borçtan fazla');
     const kasa = secimDeger(m, 'okasa');
     if (!kasa) return bildir('Kasa seçin');
-    const k = Object.assign({}, h || {}, {
-      donem: h ? h.donem : S.donem, tarih: m.querySelector('#oTarih').value || bugun(), tip: musteri ? 'gelir' : 'gider',
-      firma: firma?.ad || '', aciklama: `${musteri ? 'TAHSİLAT' : 'ÖDEME'}${g.s === 'CEK' ? ' (ÇEK)' : ''}: ${[c.isTuru === 'Açılış' ? 'AÇILIŞ BAKİYESİ' : c.isTuru, c.aciklama].filter(Boolean).join(' · ')}`.slice(0, 200),
-      tutar: g.tutar, birim: g.pb, kasa, banka: '', grup: '', cari: 'E', hedef: '', isId: c.id, karsilik: g.karsilik, odemeSekli: g.s, kur: g.pb === c.birim ? '' : g.k
-    });
+    const k = Object.assign({}, h || {}, odemeKaydi(c, firma, { donem: h ? h.donem : S.donem, tarih: m.querySelector('#oTarih').value || bugun(), tutar: g.tutar, pb: g.pb, kasa, sekil: g.s, k: g.k, karsilik: g.karsilik }));
     modalKapat();
     islemYap({ kaydet: [{ tablo: 'Hareketler', kayitlar: [k] }], ozet: `${firma?.ad} · ${musteri ? 'ödeme alındı' : 'ödeme yapıldı'} · ${para(g.tutar, g.pb)} (${ODEME_SEKLI[g.s]}) ${musteri ? '→' : '←'} ${kasaAdi(kasa)} · kalan ${para(g.kalan, c.birim)}`,
       logIslem: h ? 'düzenledi' : 'ekledi', logTablo: 'Hareketler', mesaj: g.kalan <= 0.005 ? 'Ödendi ✓' : 'Ödeme kaydedildi' });
